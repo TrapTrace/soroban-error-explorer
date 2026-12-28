@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
-import { Bell, X, CheckCircle2, Send } from 'lucide-react';
+import { Bell, X, CheckCircle2, AlertTriangle, Send } from 'lucide-react';
+import { sendTestWebhook } from '../utils/webhook';
 
 export default function WebhookModal({ isOpen, onClose }) {
   const [webhookUrl, setWebhookUrl] = useState('');
-  const [sent, setSent] = useState(false);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   if (!isOpen) return null;
 
-  const testAlert = () => {
-    setSent(true);
-    setTimeout(() => setSent(false), 2500);
+  const testAlert = async () => {
+    setBusy(true);
+    setResult(null);
+    setResult(await sendTestWebhook(webhookUrl));
+    setBusy(false);
   };
 
   return (
@@ -25,7 +29,7 @@ export default function WebhookModal({ isOpen, onClose }) {
           </button>
         </div>
         <p className="text-xs text-paper-400 font-mono">
-          Configure a Discord or Slack webhook URL to receive instant push alerts whenever a contract trap or panic is observed on-chain.
+          Check a Discord or Slack webhook URL by sending one test message from your browser. Automatic alerts for observed traps are not built yet, and the URL is not saved.
         </p>
         <input
           type="url"
@@ -37,12 +41,19 @@ export default function WebhookModal({ isOpen, onClose }) {
         <div className="flex justify-end gap-2">
           <button
             onClick={testAlert}
+            disabled={busy}
             className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-ink-950 font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5"
           >
-            {sent ? <CheckCircle2 className="w-4 h-4" /> : <Send className="w-4 h-4" />}
-            {sent ? "Test Alert Sent!" : "Send Test Webhook"}
+            <Send className="w-4 h-4" />
+            {busy ? 'Sending...' : 'Send Test Webhook'}
           </button>
         </div>
+        {result && (
+          <p role="status" className={`text-xs font-mono flex items-start gap-1.5 ${result.ok ? 'text-teal-400' : 'text-amber-400'}`}>
+            {result.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+            {result.message}
+          </p>
+        )}
       </div>
     </div>
   );
