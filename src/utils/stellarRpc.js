@@ -197,6 +197,20 @@ export function diagnoseFailure(inspectionData, catalogEntries = []) {
 
   const { rpcResult, horizonResult } = inspectionData;
   const status = rpcResult?.status || (horizonResult?.successful === false ? 'FAILED' : 'UNKNOWN');
+
+  // Outcome shown to the user. SUCCESS only when the network said so: a
+  // transaction that was not found, or an RPC call that failed, is not a success.
+  let outcome = 'UNKNOWN';
+  if (status === 'FAILED' || horizonResult?.successful === false) {
+    outcome = 'FAILED';
+  } else if (status === 'SUCCESS' || horizonResult?.successful === true) {
+    outcome = 'SUCCESS';
+  } else if (status === 'NOT_FOUND') {
+    outcome = 'NOT_FOUND';
+  }
+  // The ledger that contains the transaction. rpcResult.latestLedger is the
+  // chain tip, not the transaction's ledger, so it is never used here.
+  const ledger = rpcResult?.ledger ?? horizonResult?.ledger ?? null;
   
   const rawTextToSearch = JSON.stringify({
     rpc: rpcResult,
@@ -249,7 +263,9 @@ export function diagnoseFailure(inspectionData, catalogEntries = []) {
 
   return {
     status,
-    isFailed: status === 'FAILED' || horizonResult?.successful === false,
+    outcome,
+    ledger,
+    isFailed: outcome === 'FAILED',
     matches,
     symptomsFound
   };
