@@ -716,15 +716,25 @@ export default function LiveStudio({ catalogEntries, onSelectEntry }) {
                 <div style={{ padding: '14px', background: 'var(--color-bg)', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
                   <div style={{ fontSize: '12px', color: 'var(--color-slate)', textTransform: 'uppercase' }}>Execution Status</div>
                   <div style={{ fontSize: '18px', fontWeight: 600, marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    {inspectDiagnosis?.isFailed ? (
+                    {inspectDiagnosis?.outcome === 'FAILED' ? (
                       <>
                         <XCircle size={18} color="#EF4444" />
                         <span style={{ color: '#EF4444' }}>FAILED</span>
                       </>
-                    ) : (
+                    ) : inspectDiagnosis?.outcome === 'SUCCESS' ? (
                       <>
                         <CheckCircle2 size={18} color="var(--color-trace-teal)" />
                         <span style={{ color: 'var(--color-trace-teal)' }}>SUCCESS</span>
+                      </>
+                    ) : inspectDiagnosis?.outcome === 'NOT_FOUND' ? (
+                      <>
+                        <AlertTriangle size={18} color="var(--color-trap-amber)" />
+                        <span style={{ color: 'var(--color-trap-amber)' }}>NOT FOUND</span>
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle size={18} color="var(--color-trap-amber)" />
+                        <span style={{ color: 'var(--color-trap-amber)' }}>UNKNOWN (no result from the network{inspectResult.rpcError ? `: ${inspectResult.rpcError}` : ''})</span>
                       </>
                     )}
                   </div>
@@ -733,7 +743,7 @@ export default function LiveStudio({ catalogEntries, onSelectEntry }) {
                 <div style={{ padding: '14px', background: 'var(--color-bg)', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
                   <div style={{ fontSize: '12px', color: 'var(--color-slate)', textTransform: 'uppercase' }}>Ledger Sequence</div>
                   <div style={{ fontSize: '18px', fontWeight: 600, fontFamily: 'var(--font-mono)', marginTop: '4px' }}>
-                    #{inspectResult.rpcResult?.latestLedger || inspectResult.horizonResult?.ledger || 'Pending'}
+                    {inspectDiagnosis?.ledger ? `#${inspectDiagnosis.ledger}` : 'Not available'}
                   </div>
                 </div>
 
